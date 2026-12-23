@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Unhooked</title>
+<meta name="claude:search" content="Unhooked is a ring puzzle game. Drag linked rings to turn their gaps until they come free. It has 30 levels, geared ring pairs and a daily puzzle, similar in genre to rotate-the-rings games.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--bg:#bfe9ff;--ink:#3b1f6b;--tray:linear-gradient(#8fd8ff 0 45%,#c9f27a 75%,#8fdc55);--btn:#ffe14d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#2a1d52;--ink:#fff3c4;--tray:linear-gradient(#35277a 0 45%,#2f7d5b 80%,#256046);--btn:#5b3fa8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2a1d52;--ink:#fff3c4;--tray:linear-gradient(#35277a 0 45%,#2f7d5b 80%,#256046);--btn:#5b3fa8}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px Fredoka,system-ui,sans-serif}
+main{height:100%;max-width:480px;margin:auto;display:flex;flex-direction:column;padding:12px 16px;gap:10px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-size:28px;font-weight:600}
+#board{flex:1;min-height:0;width:100%;background:var(--tray);border-radius:32px;touch-action:none;user-select:none}
+button{font:600 15px Fredoka,system-ui,sans-serif;color:var(--ink);background:var(--btn);border:3px solid var(--ink);border-radius:99px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+p{margin:0;text-align:center;min-height:2.6em}
+.ring{cursor:grab;outline:none}.pal{font-size:40px;text-anchor:middle;dominant-baseline:central;pointer-events:none}.bit{animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(600px) rotate(400deg);opacity:0}}.ring path{fill:none;stroke-width:13;stroke-linecap:round}
+.ring:focus-visible path,.hint path{stroke-width:19}
+.pop .pal{font-size:60px}.pop{transition:transform .45s ease-in,opacity .45s;transform:scale(1.5);opacity:0;pointer-events:none;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.pop{transition:none}.bit{display:none}}
+
+:root{--s1:#27b4ff;--s2:#d5f6ff;--h1:#8be04e;--h2:#4cc13c;--sun:#ffd93b;--card:#fff;--tx:#4a1d8f}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:#171052;--s2:#5b3fb0;--h1:#2f9e6b;--h2:#1f7a55;--sun:#fff4b8;--card:#2c1d66;--tx:#fff}}
+:root[data-theme="dark"]{--s1:#171052;--s2:#5b3fb0;--h1:#2f9e6b;--h2:#1f7a55;--sun:#fff4b8;--card:#2c1d66;--tx:#fff}
+body{background:linear-gradient(var(--s1),var(--s2));color:var(--tx);overflow:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative}
+h1{font-size:34px;white-space:nowrap}h1 span{display:inline-block;color:var(--c);-webkit-text-stroke:6px #3b1766;paint-order:stroke fill;transform:rotate(var(--r))}
+#info{font-size:13px;text-align:center}#info,#msg{background:var(--card);border:3px solid #ffb300;border-radius:20px;padding:6px 12px;font-weight:600}
+#board{background:rgba(255,255,255,.4);border:6px solid #fff;box-shadow:0 8px 0 #ff8a3d}
+footer button{flex:1;color:#3b1766;border:3px solid #fff;box-shadow:0 6px 0 rgba(60,20,110,.55);font-size:14px;padding:12px 4px}
+footer button:active{transform:translateY(4px);box-shadow:none}
+#retry{background:#ff8fc7}#hint{background:#ffe14d}#daily{background:#7ee8fa}#next{background:#9cf55a}
+.won #next{animation:bounce .6s infinite alternate}@keyframes bounce{to{transform:scale(1.12)}}
+.ring path:nth-of-type(1){stroke:#3b1766;stroke-width:21}.ring path:nth-of-type(2){stroke-width:14}.ring path:nth-of-type(3){stroke:#fff;stroke-width:4;opacity:.65}
+.ring:focus-visible,.hint{filter:drop-shadow(0 0 10px #ff0) drop-shadow(0 0 6px #ff0)}
+.bubble{fill:#fff;stroke:#ffd23f;stroke-width:4}
+.cloud{animation:drift 14s ease-in-out infinite alternate}.balloon{animation:float 4s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(45px)}}@keyframes float{to{transform:translateY(-28px)}}
+@media(prefers-reduced-motion:reduce){.cloud,.balloon,.won #next{animation:none}}
+</style></head><body><svg id="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="340" cy="90" r="46" style="fill:var(--sun)"/><path d="M322 80q6-8 12 0M346 80q6-8 12 0M320 100q20 20 40 0" fill="none" stroke="#8a4b00" stroke-width="4" stroke-linecap="round"/><path d="M-130 640a330 330 0 0 1 660 0" fill="none" stroke="#ff4d6d" stroke-width="16" opacity=".85"/><path d="M-114 640a314 314 0 0 1 628 0" fill="none" stroke="#ff9f1c" stroke-width="16" opacity=".85"/><path d="M-98 640a298 298 0 0 1 596 0" fill="none" stroke="#ffe14d" stroke-width="16" opacity=".85"/><path d="M-82 640a282 282 0 0 1 564 0" fill="none" stroke="#52d65c" stroke-width="16" opacity=".85"/><path d="M-66 640a266 266 0 0 1 532 0" fill="none" stroke="#3aa8ff" stroke-width="16" opacity=".85"/><path d="M-50 640a250 250 0 0 1 500 0" fill="none" stroke="#9b5de5" stroke-width="16" opacity=".85"/><g class="cloud"><path transform="translate(20 150) scale(1)" d="M0 30q0-26 28-22q10-28 42-14q30-6 30 20q22 2 18 18q-4 10-20 8H12Q-4 40 0 30z" fill="#fff" opacity=".92"/></g><g class="cloud"><path transform="translate(230 230) scale(0.7)" d="M0 30q0-26 28-22q10-28 42-14q30-6 30 20q22 2 18 18q-4 10-20 8H12Q-4 40 0 30z" fill="#fff" opacity=".92"/></g><g class="cloud"><path transform="translate(80 330) scale(0.8)" d="M0 30q0-26 28-22q10-28 42-14q30-6 30 20q22 2 18 18q-4 10-20 8H12Q-4 40 0 30z" fill="#fff" opacity=".92"/></g><g class="balloon" style="animation-delay:-0s"><path d="M28 478q-10 25 0 55" stroke="#3b1766" fill="none"/><ellipse cx="28" cy="450" rx="22" ry="28" fill="#ff4d6d"/><ellipse cx="20" cy="440" rx="5" ry="9" fill="#fff" opacity=".6"/></g><g class="balloon" style="animation-delay:-1.5s"><path d="M374 428q-10 25 0 55" stroke="#3b1766" fill="none"/><ellipse cx="374" cy="400" rx="22" ry="28" fill="#9b5de5"/><ellipse cx="366" cy="390" rx="5" ry="9" fill="#fff" opacity=".6"/></g><g class="balloon" style="animation-delay:-0.7s"><path d="M360 568q-10 25 0 55" stroke="#3b1766" fill="none"/><ellipse cx="360" cy="540" rx="22" ry="28" fill="#ff9f1c"/><ellipse cx="352" cy="530" rx="5" ry="9" fill="#fff" opacity=".6"/></g><path d="M0 640Q100 560 220 640T400 620V800H0z" style="fill:var(--h1)"/><path d="M0 710Q120 640 240 710T400 690V800H0z" style="fill:var(--h2)"/><g fill="#ffe14d"><circle cx="8" cy="740" r="6"/><circle cx="20" cy="740" r="6"/><circle cx="14" cy="734" r="6"/><circle cx="14" cy="746" r="6"/><circle cx="14" cy="740" r="4" fill="#ff9f1c"/></g><g fill="#ff4d6d"><circle cx="36" cy="731" r="6"/><circle cx="48" cy="731" r="6"/><circle cx="42" cy="725" r="6"/><circle cx="42" cy="737" r="6"/><circle cx="42" cy="731" r="4" fill="#ff9f1c"/></g><g fill="#ff6fb5"><circle cx="64" cy="755" r="6"/><circle cx="76" cy="755" r="6"/><circle cx="70" cy="749" r="6"/><circle cx="70" cy="761" r="6"/><circle cx="70" cy="755" r="4" fill="#ff9f1c"/></g><g fill="#fff"><circle cx="92" cy="730" r="6"/><circle cx="104" cy="730" r="6"/><circle cx="98" cy="724" r="6"/><circle cx="98" cy="736" r="6"/><circle cx="98" cy="730" r="4" fill="#ff9f1c"/></g><g fill="#ff4d6d"><circle cx="120" cy="726" r="6"/><circle cx="132" cy="726" r="6"/><circle cx="126" cy="720" r="6"/><circle cx="126" cy="732" r="6"/><circle cx="126" cy="726" r="4" fill="#ff9f1c"/></g><g fill="#ffe14d"><circle cx="148" cy="760" r="6"/><circle cx="160" cy="760" r="6"/><circle cx="154" cy="754" r="6"/><circle cx="154" cy="766" r="6"/><circle cx="154" cy="760" r="4" fill="#ff9f1c"/></g><g fill="#fff"><circle cx="176" cy="776" r="6"/><circle cx="188" cy="776" r="6"/><circle cx="182" cy="770" r="6"/><circle cx="182" cy="782" r="6"/><circle cx="182" cy="776" r="4" fill="#ff9f1c"/></g><g fill="#ffe14d"><circle cx="204" cy="739" r="6"/><circle cx="216" cy="739" r="6"/><circle cx="210" cy="733" r="6"/><circle cx="210" cy="745" r="6"/><circle cx="210" cy="739" r="4" fill="#ff9f1c"/></g><g fill="#ff6fb5"><circle cx="232" cy="742" r="6"/><circle cx="244" cy="742" r="6"/><circle cx="238" cy="736" r="6"/><circle cx="238" cy="748" r="6"/><circle cx="238" cy="742" r="4" fill="#ff9f1c"/></g><g fill="#fff"><circle cx="260" cy="777" r="6"/><circle cx="272" cy="777" r="6"/><circle cx="266" cy="771" r="6"/><circle cx="266" cy="783" r="6"/><circle cx="266" cy="777" r="4" fill="#ff9f1c"/></g><g fill="#ff6fb5"><circle cx="288" cy="741" r="6"/><circle cx="300" cy="741" r="6"/><circle cx="294" cy="735" r="6"/><circle cx="294" cy="747" r="6"/><circle cx="294" cy="741" r="4" fill="#ff9f1c"/></g><g fill="#fff"><circle cx="316" cy="785" r="6"/><circle cx="328" cy="785" r="6"/><circle cx="322" cy="779" r="6"/><circle cx="322" cy="791" r="6"/><circle cx="322" cy="785" r="4" fill="#ff9f1c"/></g><g fill="#ffe14d"><circle cx="344" cy="778" r="6"/><circle cx="356" cy="778" r="6"/><circle cx="350" cy="772" r="6"/><circle cx="350" cy="784" r="6"/><circle cx="350" cy="778" r="4" fill="#ff9f1c"/></g><g fill="#ffe14d"><circle cx="372" cy="776" r="6"/><circle cx="384" cy="776" r="6"/><circle cx="378" cy="770" r="6"/><circle cx="378" cy="782" r="6"/><circle cx="378" cy="776" r="4" fill="#ff9f1c"/></g></svg><main>
+<header><h1 aria-label="Unhooked"><span aria-hidden="true" style="--c:#ff4d6d;--r:-8deg">U</span><span aria-hidden="true" style="--c:#ff9f1c;--r:5deg">n</span><span aria-hidden="true" style="--c:#ffe14d;--r:-4deg">h</span><span aria-hidden="true" style="--c:#52d65c;--r:7deg">o</span><span aria-hidden="true" style="--c:#3aa8ff;--r:-6deg">o</span><span aria-hidden="true" style="--c:#c77dff;--r:4deg">k</span><span aria-hidden="true" style="--c:#ff6fb5;--r:-7deg">e</span><span aria-hidden="true" style="--c:#ffe14d;--r:6deg">d</span></h1><span id="info" aria-live="polite"></span></header>
+<p id="msg"></p>
+<svg id="board" role="group" aria-label="Puzzle board"></svg>
+<footer><button id="retry">🔄 Again</button><button id="hint">🎬 Hint</button><button id="daily">📅 Daily</button><button id="next">⏭️ Skip</button></footer>
+</main><script>
+const $=id=>document.getElementById(id),svg=$('board'),R=62,COL=['#ff3b5c','#1e7bff','#ff9f0a','#9b3bff','#00a86b','#ff3fb4'],PALS=['🐶','🐱','🐰','🐼','🐸','🦁','🐵','🐷','🦊','🐨'];
+let level=1,daily=false,rings=[],moves=0,drag=null,done=false,ac;
+try{level=Math.min(30,Math.max(1,+localStorage.getItem('unhooked')||1))}catch(e){}
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+const diff=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
+function beep(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
+function build(){
+ const d=new Date(),rand=rng(daily?d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate():level*997);
+ const n=daily?9:Math.min(10,3+Math.floor(level/4)),cells=[[1,2]],links=[];
+ while(cells.length<n){
+  const i=Math.floor(rand()*cells.length),v=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(rand()*4)],x=cells[i][0]+v[0],y=cells[i][1]+v[1];
+  if(x<0||x>3||y<0||y>4||cells.some(c=>c[0]==x&&c[1]==y))continue;
+  links.push([i,cells.length]);cells.push([x,y]);
+ }
+ rings=cells.map((c,i)=>({x:c[0]*100,y:c[1]*100,near:[],col:COL[i%6],alive:true,mate:null}));
+ for(const[a,b]of links){rings[a].near.push(rings[b]);rings[b].near.push(rings[a])}
+ const gears=daily?1:level<12?0:Math.min(2,1+Math.floor((level-12)/10));
+ const order=[...rings].sort(()=>rand()-.5);
+ for(let g=0;g<gears&&g*2+1<order.length;g++){const a=order[g*2],b=order[g*2+1];a.mate=b;b.mate=a;b.col=a.col;a.mark=b.mark=g+1}
+ for(const r of rings){let t=0;do{r.a=Math.floor(rand()*360)}while(t++<500&&r.near.some(o=>diff(r.a,dir(r,o))<50))}
+ document.body.classList.remove('won');moves=0;done=false;drag=null;svg.innerHTML='';
+ const xs=rings.map(r=>r.x),ys=rings.map(r=>r.y),x0=Math.min(...xs)-85,y0=Math.min(...ys)-85;
+ svg.setAttribute('viewBox',[x0,y0,Math.max(...xs)+85-x0,Math.max(...ys)+85-y0].join(' '));
+ rings.forEach((r,i)=>{
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','ring');g.setAttribute('tabindex',0);
+  g.setAttribute('aria-label','Ring '+(i+1)+(r.mark?', gear pair '+r.mark:'')+'. Arrow keys turn it.');
+  const arc=`<path fill="none"/>`;g.innerHTML=`<circle class="bubble" cx="${r.x}" cy="${r.y}" r="29"/>${arc}<path stroke="${r.col}" ${r.mark?'stroke-dasharray="22 16"':''}/>${arc}<text class="pal" x="${r.x}" y="${r.y}">${PALS[i%10]}</text>`;
+  g.onkeydown=e=>{const s={ArrowLeft:-15,ArrowRight:15,ArrowUp:-15,ArrowDown:15}[e.key];if(s&&!done){e.preventDefault();turn(r,s);moves++;settle()}};
+  r.el=g;svg.appendChild(g);draw(r);
+ });
+ $('msg').textContent=!daily&&level==1?'Spin a ring so its opening faces its friend, then let go!':!daily&&level==6?'Dashed rings of one colour are geared: turning one turns the other backwards.':'Set all the animals free!';
+ $('next').textContent='⏭️ Skip';status();
+}
+function dir(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
+function draw(r){const p=t=>[r.x+R*Math.cos(t*Math.PI/180),r.y+R*Math.sin(t*Math.PI/180)].join(' ');r.el.querySelectorAll('path').forEach(e=>e.setAttribute('d',`M ${p(r.a+36)} A ${R} ${R} 0 1 1 ${p(r.a-36)}`))}
+function turn(r,s){r.a+=s;draw(r);if(r.mate&&r.mate.alive){r.mate.a-=s;draw(r.mate)}}
+function status(){$('info').textContent=(daily?'Daily':'Level '+level)+', free '+rings.filter(r=>!r.alive).length+'/'+rings.length}
+function settle(){
+ let again=true;
+ while(again){again=false;
+  for(const r of rings){
+   if(!r.alive||!r.near.every(o=>!o.alive||diff(r.a,dir(r,o))<=40))continue;
+   r.alive=false;again=true;r.el.classList.add('pop');r.el.removeAttribute('tabindex');const k=rings.filter(x=>!x.alive).length;[0,4,7].forEach((h,j)=>setTimeout(()=>beep(440*2**((h+k*2)/12)),j*70));confetti(r.x,r.y,14);
+  }
+ }
+ status();
+ if(!done&&rings.every(r=>!r.alive)){
+  done=true;document.body.classList.add('won');const par=rings.length-1,stars=moves<=par*2?3:2;
+  $('msg').textContent='Hooray, everyone is free! '+'⭐'.repeat(stars);rings.forEach((r,i)=>setTimeout(()=>confetti(r.x,r.y,10),i*120));
+  $('next').textContent=daily?'🏠 Levels':level<30?'▶️ Next':'🔁 Replay';
+  if(!daily)try{localStorage.setItem('unhooked',Math.min(30,level+1))}catch(e){}
+ }
+}
+function confetti(x,y,n){for(let i=0;i<n;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x+Math.random()*120-60);c.setAttribute('cy',y+Math.random()*80-60);c.setAttribute('r',4+Math.random()*4);c.setAttribute('fill',COL[i%6]);c.setAttribute('class','bit');c.style.pointerEvents='none';svg.appendChild(c);setTimeout(()=>c.remove(),1700)}}
+function pt(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return p}
+const ang=(r,p)=>Math.atan2(p.y-r.y,p.x-r.x)*180/Math.PI;
+svg.onpointerdown=e=>{
+ if(done||drag)return;const p=pt(e);let best,bd=24;
+ for(const r of rings){const d=Math.abs(Math.hypot(p.x-r.x,p.y-r.y)-R);if(r.alive&&d<bd){best=r;bd=d}}
+ if(best){drag={r:best,last:ang(best,p),total:0,id:e.pointerId};svg.setPointerCapture(e.pointerId)}
+};
+svg.onpointermove=e=>{if(!drag||e.pointerId!=drag.id)return;const a=ang(drag.r,pt(e)),s=((a-drag.last)%360+540)%360-180;drag.last=a;drag.total+=Math.abs(s);turn(drag.r,s)};
+svg.onpointerup=svg.onpointercancel=e=>{if(!drag||e.pointerId!=drag.id)return;if(drag.total>5)moves++;drag=null;settle()};
+$('retry').onclick=build;
+function showHint(){const r=rings.find(r=>r.alive&&r.near.filter(o=>o.alive).length==1);if(r){r.el.classList.add('hint');setTimeout(()=>r.el.classList.remove('hint'),1500);$('msg').textContent='The thick ring hooks only one other. Free it now.'}}
+$('hint').onclick=()=>{if(done)return;window.Android?Android.rewardedHint():showHint()};
+$('daily').onclick=()=>{daily=true;build()};
+$('next').onclick=()=>{if(window.Android&&done&&!daily&&level%3==0)Android.interstitial();if(daily)daily=false;else level=level<30?level+1:1;build()};
+build();
+</script></body></html>

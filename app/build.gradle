@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.unhooked.rings'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.unhooked.rings'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+}
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
+}
